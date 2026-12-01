@@ -11,8 +11,8 @@ namespace TB.RPG_AGame
         static char[,] map;
         static int mapHeight;
         static int mapWidth;
-        //static int y;
-        //static int x;
+        static int y;
+        static int x;
 
         static void Main()
         {
@@ -72,10 +72,11 @@ namespace TB.RPG_AGame
 
         static void PrintMap()
         {
-            for (int y = 0; y < mapHeight; y++)
+            for (y = 0; y < mapHeight; y++)
             {
-                for (int x = 0; x < mapWidth; x++)
+                for (x = 0; x < mapWidth; x++)
                 {
+
                     Console.Write(map[x, y]);
                 }
                 Console.WriteLine();
@@ -84,10 +85,15 @@ namespace TB.RPG_AGame
 
         static void ColourTheMap()
         {
-            //if (map[ColourTheMap, row] == '░')
-            //{
-            //    Console.BackgroundColor = ConsoleColor.Green;
-            //}
+            //make this a switch?
+            if (map[x,y] == '░')
+            {
+                Console.BackgroundColor = ConsoleColor.Green;
+            }
+            else
+            {
+                Console.BackgroundColor = ConsoleColor.Black;
+            }
         }
     }
 }
