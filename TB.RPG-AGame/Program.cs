@@ -13,6 +13,11 @@ namespace TB.RPG_AGame
         static int mapWidth;
         static int y;
         static int x;
+        //
+        static char player = 'è';
+        static char enemyU = 'Ü';
+        static char enemyO = 'Ö';
+        static char coin = '¢';
 
         static void Main()
         {
@@ -28,10 +33,8 @@ namespace TB.RPG_AGame
             
             Console.WriteLine("Text Based RPG - A Game");
             Console.WriteLine();
-            //PrintRawMap();//not how we want to display the map
-            ConvertMapData();
+
             PrintMap();
-            Console.BackgroundColor = ConsoleColor.Black;
 
             Console.WriteLine();
             Console.WriteLine("Press any key to exit...");
@@ -47,13 +50,6 @@ namespace TB.RPG_AGame
                 Console.WriteLine(row);
             }
 
-            //░ = Grass ▓ = Path  ≈ = water
-            //¢ = coin  Ü = Enemy ò = Player
-            //║ = Walls ─ = Doors Φ = Trees
-
-            //Obsticlas
-            //║,═,╝,╗,╚,╔,╨,╥,╡,╞, = Walls
-            //─,│ = Doors, Φ = Trees, ≈ = water
         }
 
         static void ConvertMapData()
@@ -72,6 +68,8 @@ namespace TB.RPG_AGame
 
         static void PrintMap()
         {
+            ConvertMapData();
+
             for (y = 0; y < mapHeight; y++)
             {
                 for (x = 0; x < mapWidth; x++)
@@ -81,22 +79,139 @@ namespace TB.RPG_AGame
                 }
                 Console.WriteLine();
             }
+            //Set the console colors back to default after printing the map
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.BackgroundColor = ConsoleColor.Black;
         }
 
         static void ColourTheMap()
         {
-            //make this a switch?
-            if (map[x,y] == '░')
+            //
+            switch (map[x, y])
             {
-                Console.BackgroundColor = ConsoleColor.Green;
-                Console.ForegroundColor = ConsoleColor.DarkGreen;
+                #region Walkables
+                //Grass
+                case '░':
+                    Console.ForegroundColor = ConsoleColor.DarkGreen;
+                    Console.BackgroundColor = ConsoleColor.Green;
+                    break;
+                //Grass Shadow
+                case '▒':
+                    Console.ForegroundColor = ConsoleColor.Black;
+                    Console.BackgroundColor = ConsoleColor.DarkGreen;
+                    break;
+                //Flowers
+                case '·':
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.BackgroundColor = ConsoleColor.Green;
+                    break;
+                //Indoor Floor
+                case ' ':
+                    Console.BackgroundColor = ConsoleColor.Yellow;
+                    break;
+                //Indoor Shadow Floor
+                case '█':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    break;
+                //Paths
+                case '▓':
+                    Console.ForegroundColor = ConsoleColor.Black;
+                    Console.BackgroundColor = ConsoleColor.DarkYellow;
+                    break;
+                #endregion
 
-            }
-            else if(map[x, y] == '▓')
-            {
-                Console.BackgroundColor = ConsoleColor.DarkYellow;
-                Console.ForegroundColor = ConsoleColor.Yellow;
+                #region Collisions
+                //Water
+                case '≈':
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.BackgroundColor = ConsoleColor.DarkBlue;
+                    break;
+                case '~':
+                    Console.ForegroundColor = ConsoleColor.DarkBlue;
+                    Console.BackgroundColor = ConsoleColor.DarkBlue;
+                    break;
 
+                //House Parts
+                case '║':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '═':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╝':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╗':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╚':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╔':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╨':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╥':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╡':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case '╞':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+
+                //Trees
+                case 'Φ':
+                    Console.ForegroundColor = ConsoleColor.Black;
+                    Console.BackgroundColor = ConsoleColor.DarkGreen;
+                    break;
+                #endregion
+
+                #region Unlockables
+                case '─':
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.BackgroundColor = ConsoleColor.DarkYellow;
+                    break;
+                case '│':
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.BackgroundColor = ConsoleColor.DarkYellow;
+                    break;
+                #endregion
+
+                #region Consumables
+                case '¢':
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    break;
+                #endregion
+
+                //Player
+                case 'è':
+                    Console.ForegroundColor = ConsoleColor.DarkMagenta;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+
+                //Enemies 
+                case 'Ü':
+                    Console.ForegroundColor = ConsoleColor.DarkRed;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                case 'Ö':
+                    Console.ForegroundColor = ConsoleColor.DarkRed;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
             }
         }
     }
