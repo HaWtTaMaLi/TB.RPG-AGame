@@ -185,10 +185,10 @@ namespace TB.RPG_AGame
                     Console.ForegroundColor = ConsoleColor.Yellow;
                     Console.BackgroundColor = ConsoleColor.DarkYellow;
                     break;
-                case '│':
-                    Console.ForegroundColor = ConsoleColor.Yellow;
-                    Console.BackgroundColor = ConsoleColor.DarkYellow;
-                    break;
+                //case '│':
+                //    Console.ForegroundColor = ConsoleColor.Yellow;
+                //    Console.BackgroundColor = ConsoleColor.DarkYellow;
+                //    break;
                 #endregion
 
                 #region Consumables
