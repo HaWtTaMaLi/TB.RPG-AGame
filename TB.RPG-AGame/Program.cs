@@ -28,10 +28,10 @@ namespace TB.RPG_AGame
             
             Console.WriteLine("Text Based RPG - A Game");
             Console.WriteLine();
-
             //PrintRawMap();//not how we want to display the map
             ConvertMapData();
             PrintMap();
+            Console.BackgroundColor = ConsoleColor.Black;
 
             Console.WriteLine();
             Console.WriteLine("Press any key to exit...");
@@ -76,7 +76,7 @@ namespace TB.RPG_AGame
             {
                 for (x = 0; x < mapWidth; x++)
                 {
-
+                    ColourTheMap();
                     Console.Write(map[x, y]);
                 }
                 Console.WriteLine();
@@ -89,10 +89,14 @@ namespace TB.RPG_AGame
             if (map[x,y] == '░')
             {
                 Console.BackgroundColor = ConsoleColor.Green;
+                Console.ForegroundColor = ConsoleColor.DarkGreen;
+
             }
-            else
+            else if(map[x, y] == '▓')
             {
-                Console.BackgroundColor = ConsoleColor.Black;
+                Console.BackgroundColor = ConsoleColor.DarkYellow;
+                Console.ForegroundColor = ConsoleColor.Yellow;
+
             }
         }
     }
