@@ -6,10 +6,10 @@ namespace TB.RPG_AGame
 {
     internal class Program
     {
-        static string[] mapData;
+        static string[] rawMapData;
         static void Main()
         {
-            mapData = File.ReadAllLines("Map.txt");
+            rawMapData = File.ReadAllLines("Map.txt");
             Console.CursorVisible = false;
 
             Console.WriteLine("Text Based RPG - A Game");
@@ -25,10 +25,15 @@ namespace TB.RPG_AGame
         static void RawMapData()
         {
             Console.WriteLine("\n Display Raw Map Data");
-            foreach (string row in mapData)
+            Console.WriteLine("");
+            foreach (string row in rawMapData)
             {
                 Console.WriteLine(row);
             }
+
+            //░ = Grass ▓ = Path  ≈ = water
+            //¢ = coin  Ü = Enemy ò = Player
+            //║ = Walls ─ = Doors Φ = Trees
         }
     }
 }
