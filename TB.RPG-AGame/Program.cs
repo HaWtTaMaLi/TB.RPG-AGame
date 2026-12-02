@@ -19,7 +19,7 @@ namespace TB.RPG_AGame
         static char coin = '¢';
 
         static int playerX = 4;
-        static int playerY = 9;
+        static int playerY = 8;
 
         static void Main()
         {
@@ -34,8 +34,8 @@ namespace TB.RPG_AGame
             Console.CursorVisible = false;
             
             Console.WriteLine("Text Based RPG - A Game");
-            Console.WriteLine();
-            Console.WindowHeight = 35;
+            Console.WriteLine("");
+            Console.ReadKey();
 
             //Game Setup
             ConvertMapData();
