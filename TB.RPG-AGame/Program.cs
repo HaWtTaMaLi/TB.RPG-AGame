@@ -11,13 +11,14 @@ namespace TB.RPG_AGame
         static char[,] map;
         static int mapHeight;
         static int mapWidth;
-        static int y;
-        static int x;
         //
         static char player = 'è';
         static char enemyU = 'Ü';
         static char enemyO = 'Ö';
         static char coin = '¢';
+
+        static int playerX = 3;
+        static int playerY = 8;
 
         static void Main()
         {
@@ -34,11 +35,57 @@ namespace TB.RPG_AGame
             Console.WriteLine("Text Based RPG - A Game");
             Console.WriteLine();
 
-            PrintMap();
+            //Game Setup
+            ConvertMapData();
+
+            //game loop
+            bool isGameRunning = true;
+            while (isGameRunning)
+            {
+                //draw
+                PrintMap();
+                PrintPlayer();
+                //DrawEnemies();
+
+                //update
+                UpdatePlayer();
+                //UpdateMap();
+                //UpdateEnemies();
+            }
+
+
+
 
             Console.WriteLine();
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey(true);
+        }
+
+        static void PrintPlayer()
+        {
+            Console.SetCursorPosition(playerX, playerY);
+            Console.Write(player);
+        }
+
+        static void UpdateMap()
+        {
+
+        }
+
+        static void UpdatePlayer()
+        {
+            //read user input
+            ConsoleKeyInfo key = Console.ReadKey(true);
+
+            //
+            if(key.Key == ConsoleKey.S) playerY = playerY + 1;
+
+            if(key.Key == ConsoleKey.W) playerY = playerY - 1;
+
+            if(key.Key == ConsoleKey.A) playerX = playerX - 1;
+
+            if(key.Key == ConsoleKey.D) playerX = playerX + 1;
+
         }
 
         static void PrintRawMap()
@@ -68,13 +115,14 @@ namespace TB.RPG_AGame
 
         static void PrintMap()
         {
-            ConvertMapData();
+            Console.Clear();
 
-            for (y = 0; y < mapHeight; y++)
+            for (int y = 0; y < mapHeight; y++)
             {
-                for (x = 0; x < mapWidth; x++)
+                for (int x = 0; x < mapWidth; x++)
                 {
-                    ColourTheMap();
+                    SetTileColour(map[x,y]);
+                    Console.SetCursorPosition(x, y);
                     Console.Write(map[x, y]);
                 }
                 Console.WriteLine();
@@ -84,10 +132,10 @@ namespace TB.RPG_AGame
             Console.BackgroundColor = ConsoleColor.Black;
         }
 
-        static void ColourTheMap()
+        static void SetTileColour(Char tile)
         {
             //
-            switch (map[x, y])
+            switch (tile)
             {
                 #region Walkables
                 //Grass
