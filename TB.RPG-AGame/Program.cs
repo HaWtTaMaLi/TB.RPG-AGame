@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Net.Http.Headers;
 
 namespace TB.RPG_AGame
 {
@@ -17,8 +18,8 @@ namespace TB.RPG_AGame
         static char enemyO = 'Ö';
         static char coin = '¢';
 
-        static int playerX = 3;
-        static int playerY = 8;
+        static int playerX = 4;
+        static int playerY = 9;
 
         static void Main()
         {
@@ -34,6 +35,7 @@ namespace TB.RPG_AGame
             
             Console.WriteLine("Text Based RPG - A Game");
             Console.WriteLine();
+            Console.WindowHeight = 35;
 
             //Game Setup
             ConvertMapData();
@@ -75,17 +77,62 @@ namespace TB.RPG_AGame
         static void UpdatePlayer()
         {
             //read user input
-            ConsoleKeyInfo key = Console.ReadKey(true);
+            ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
+            while(Console.KeyAvailable) keyInfo = Console.ReadKey(true);
+
+            int dY = 0;
+            int dX = 0;
             //
-            if(key.Key == ConsoleKey.S) playerY = playerY + 1;
+            if (keyInfo.Key == ConsoleKey.S) 
+            { 
+                dY = + 1; 
+            }
 
-            if(key.Key == ConsoleKey.W) playerY = playerY - 1;
+            if (keyInfo.Key == ConsoleKey.W)
+            { 
+                dY =  - 1; 
+            }
 
-            if(key.Key == ConsoleKey.A) playerX = playerX - 1;
+            if (keyInfo.Key == ConsoleKey.A) { dX = -1; }
 
-            if(key.Key == ConsoleKey.D) playerX = playerX + 1;
+            if (keyInfo.Key == ConsoleKey.D) { dX = +1; }
 
+            char nextTile = map[playerX + dX, playerY + dY];
+
+            //detect wall
+            if (IsWall(nextTile)) return;
+
+            //move player
+            playerX = playerX + dX;
+            playerY = playerY + dY;
+
+            //range check
+
+
+        }
+
+        static bool IsWall(char tile)
+        {
+            if (tile == '≈') return true;
+            if (tile == '~') return true;
+
+            if (tile == '║') return true;
+            if (tile == '═') return true;
+            if (tile == '╝') return true;
+            if (tile == '╗') return true;
+            if (tile == '╚') return true;
+            if (tile == '╔') return true;
+            if (tile == '╨') return true;
+            if (tile == '╥') return true;
+            if (tile == '╡') return true;
+            if (tile == '╞') return true;
+
+            if (tile == 'Φ') return true;
+            if (tile == '─') return true;
+            if (tile == '#') return true;
+
+            return false;
         }
 
         static void PrintRawMap()
@@ -115,7 +162,6 @@ namespace TB.RPG_AGame
 
         static void PrintMap()
         {
-            Console.Clear();
 
             for (int y = 0; y < mapHeight; y++)
             {
@@ -258,6 +304,11 @@ namespace TB.RPG_AGame
                     break;
                 case 'Ö':
                     Console.ForegroundColor = ConsoleColor.DarkRed;
+                    Console.BackgroundColor = ConsoleColor.Black;
+                    break;
+                //Indoor Floor
+                case '#':
+                    Console.ForegroundColor = ConsoleColor.Black;
                     Console.BackgroundColor = ConsoleColor.Black;
                     break;
             }
