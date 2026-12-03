@@ -79,8 +79,9 @@ namespace TB.RPG_AGame
                 Console.SetCursorPosition(0, 33);
                 Console.WriteLine("Enemy X: " + enemyUX);
                 Console.WriteLine("Enemy Y: " + enemyUY);
-                Console.WriteLine("Rand Direction: " + enemyXorYDirection);
-                Console.WriteLine("Rand Direction ammount: " + enemyMoveDirection);
+                Console.WriteLine("X or Y: " + enemyXorYDirection);
+                Console.WriteLine("Move Direction: " + enemyMoveDirection);
+
             }
 
             Console.WriteLine("\nGame Over!");
@@ -109,19 +110,40 @@ namespace TB.RPG_AGame
 
         static void UpdateEnemies()
         {
+            //randomly choose if the enemy will move in the x or y direction
+            enemyXorYDirection = new Random().Next(1, 3);
 
-            enemyXorYDirection = new Random().Next(1, 3); // 1 or 2
-            enemyMoveDirection = new Random().Next(-1, 1); // -1, 0 or 1
+            //randomly choose if the enemy will move in the positive or negative direction
+            enemyMoveDirection = new Random().Next(1,3);
 
-            if(enemyXorYDirection == 1)
-            {
-                enemyUX = enemyUX + enemyMoveDirection;
-            }
-            if(enemyXorYDirection == 2)
-            {
-                enemyUY = enemyUY + enemyMoveDirection;
-            }
+            //delta values for enemy movement
+            int dX = 0;
+            int dY = 0;
 
+            //
+            if (enemyMoveDirection == 1) dX = -1;
+            if (enemyMoveDirection == 2) dX = +1;
+            if (enemyMoveDirection == 1) dY = -1;
+            if (enemyMoveDirection == 2) dY = +1;
+
+            //
+            char nextTile = map[enemyUX + dX, enemyUY + dY];
+
+            //detect wall
+            if (IsWall(nextTile)) return;
+
+            //move enemy
+            if (enemyXorYDirection == 1) enemyUX = enemyUX + dX;
+            dX = 0;
+            if(enemyXorYDirection == 2) enemyUY = enemyUY + dY;
+            dY = 0;
+            //range check
+
+            //debugging Delta values
+            Console.SetCursorPosition(35, 0);
+            Console.WriteLine("dX : " + dX);
+            Console.SetCursorPosition(35, 1);
+            Console.WriteLine("dY :" + dY);
             //it works but he runs away off the map and crashes the game LOL
         }
 
@@ -137,8 +159,8 @@ namespace TB.RPG_AGame
             int dX = 0;
 
             //
-            if (keyInfo.Key == ConsoleKey.S) dY = + 1; 
-            if (keyInfo.Key == ConsoleKey.W) dY =  - 1; 
+            if (keyInfo.Key == ConsoleKey.S) dY = +1; 
+            if (keyInfo.Key == ConsoleKey.W) dY = -1; 
             if (keyInfo.Key == ConsoleKey.A) dX = -1;
             if (keyInfo.Key == ConsoleKey.D) dX = +1;
 
