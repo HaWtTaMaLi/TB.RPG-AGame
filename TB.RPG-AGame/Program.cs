@@ -121,11 +121,11 @@ namespace TB.RPG_AGame
             int dY = 0;
 
             //
-            if (enemyMoveDirection == 1) dX = -1;
-            if (enemyMoveDirection == 2) dX = +1;
-            if (enemyMoveDirection == 1) dY = -1;
-            if (enemyMoveDirection == 2) dY = +1;
-
+            if (enemyXorYDirection == 1 && enemyMoveDirection == 1) dX = -1;
+            if (enemyXorYDirection == 2 && enemyMoveDirection == 2) dX = +1;
+            if (enemyXorYDirection == 1 && enemyMoveDirection == 1) dY = -1;
+            if (enemyXorYDirection == 2 && enemyMoveDirection == 2) dY = +1;
+            
             //
             char nextTile = map[enemyUX + dX, enemyUY + dY];
 
@@ -134,9 +134,10 @@ namespace TB.RPG_AGame
 
             //move enemy
             if (enemyXorYDirection == 1) enemyUX = enemyUX + dX;
-            dX = 0;
             if(enemyXorYDirection == 2) enemyUY = enemyUY + dY;
+            dX = 0;
             dY = 0;
+
             //range check
 
             //debugging Delta values
