@@ -23,7 +23,8 @@ namespace TB.RPG_AGame
         //make enemies an array to have more then one?
         static int enemyUX = 5;
         static int enemyUY = 22;
-        int direction = new Random().Next(0, 4);
+        static int enemyMoveDirection;
+        static int enemyXorYDirection;
 
         static void Main()
         {
@@ -74,6 +75,12 @@ namespace TB.RPG_AGame
                 UpdatePlayer();
                 UpdateEnemies();
                 //UpdateMap();
+
+                Console.SetCursorPosition(0, 33);
+                Console.WriteLine("Enemy X: " + enemyUX);
+                Console.WriteLine("Enemy Y: " + enemyUY);
+                Console.WriteLine("Rand Direction: " + enemyXorYDirection);
+                Console.WriteLine("Rand Direction ammount: " + enemyMoveDirection);
             }
 
             Console.WriteLine("\nGame Over!");
@@ -102,8 +109,20 @@ namespace TB.RPG_AGame
 
         static void UpdateEnemies()
         {
-            int enemySpawnX = enemyUX;
-            int enemySpawnY = enemyUY;
+
+            enemyXorYDirection = new Random().Next(1, 3); // 1 or 2
+            enemyMoveDirection = new Random().Next(-1, 1); // -1, 0 or 1
+
+            if(enemyXorYDirection == 1)
+            {
+                enemyUX = enemyUX + enemyMoveDirection;
+            }
+            if(enemyXorYDirection == 2)
+            {
+                enemyUY = enemyUY + enemyMoveDirection;
+            }
+
+            //it works but he runs away off the map and crashes the game LOL
         }
 
         static void UpdatePlayer()
@@ -118,20 +137,12 @@ namespace TB.RPG_AGame
             int dX = 0;
 
             //
-            if (keyInfo.Key == ConsoleKey.S) 
-            { 
-                dY = + 1; 
-            }
+            if (keyInfo.Key == ConsoleKey.S) dY = + 1; 
+            if (keyInfo.Key == ConsoleKey.W) dY =  - 1; 
+            if (keyInfo.Key == ConsoleKey.A) dX = -1;
+            if (keyInfo.Key == ConsoleKey.D) dX = +1;
 
-            if (keyInfo.Key == ConsoleKey.W)
-            { 
-                dY =  - 1; 
-            }
-
-            if (keyInfo.Key == ConsoleKey.A) { dX = -1; }
-
-            if (keyInfo.Key == ConsoleKey.D) { dX = +1; }
-
+            //
             char nextTile = map[playerX + dX, playerY + dY];
 
             //detect wall
