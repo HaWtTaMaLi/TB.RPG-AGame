@@ -14,40 +14,52 @@ namespace TB.RPG_AGame
         //
         static char player = 'è';
         static char enemyU = 'Ü';
-        static char enemyO = 'Ö';
-        static char coin = '¢';
+        //static char enemyO = 'Ö';
+        //static char coin = '¢';
 
-        static int playerX = 4, playerY = 9;
-        static int enemyUX = 5, enemyUY = 22;
-        
+        static int playerX = 4;
+        static int playerY = 9;
+
+        //make enemies an array to have more then one?
+        static int enemyUX = 5;
+        static int enemyUY = 22;
+        int direction = new Random().Next(0, 4);
 
         static void Main()
         {
             //read the map data
             rawMapData = File.ReadAllLines("Map.txt");
+
             //get the width and height from the raw map data
             mapHeight = rawMapData.Length;
             mapWidth = rawMapData[0].Length;
+
             //give map the width and height from raw map data
             map = new char[mapWidth, mapHeight];
+
             //Hide the blinking cursor
             Console.CursorVisible = false;
             
-            Console.WriteLine("A Text Based RPG");
-            Console.ReadKey();
-            Console.WriteLine("\nWelcome to a Game!");
-            Console.ReadKey();
-            Console.Clear();
-
-            Console.WriteLine("Maximize the Window!");
-            Console.WriteLine("");
-            Console.SetCursorPosition(0, 27);
-            Console.WriteLine("\nHit any key to continue...");
-            Console.ReadKey(true);
-            Console.Clear();
-
             //Game Setup
             ConvertMapData();
+            
+            //Start the game
+            Console.WriteLine("A Text Based RPG");
+            Console.ReadKey();
+            Console.Clear();
+
+            Console.WriteLine("Welcome to a Game!");
+            Console.ReadKey();
+            Console.Clear();
+
+            Console.WriteLine("Please, Maximize the Window!");
+            Console.WriteLine("");
+
+            //set at the bottom of the console window
+            Console.SetCursorPosition(0, 28);
+            Console.WriteLine("Then, Hit any key to continue...");
+            Console.ReadKey(true);
+            Console.Clear();
 
             //game loop
             bool isGameRunning = true;
@@ -60,13 +72,11 @@ namespace TB.RPG_AGame
 
                 //update
                 UpdatePlayer();
+                UpdateEnemies();
                 //UpdateMap();
-                //UpdateEnemies();
             }
 
-
-
-
+            Console.WriteLine("\nGame Over!");
             Console.WriteLine();
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey(true);
@@ -75,23 +85,25 @@ namespace TB.RPG_AGame
         static void PrintPlayer()
         {
             Console.SetCursorPosition(playerX, playerY);
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.BackgroundColor = ConsoleColor.White;
+
             Console.Write(player);
         }
 
         static void PrintEnemies()
         {
+            Console.SetCursorPosition(enemyUX, enemyUY);
+            Console.ForegroundColor = ConsoleColor.DarkRed;
+            Console.BackgroundColor = ConsoleColor.Gray;
 
-            //Print Enemy U
-            Console.SetCursorPosition(enemyUX, enemyUY); // detection range 2 tiles
             Console.Write(enemyU);
-            //Print Enemy O
-            //Console.SetCursorPosition(15, 15);
-            //Console.Write(enemyO);
         }
 
-        static void UpdateMap()
+        static void UpdateEnemies()
         {
-
+            int enemySpawnX = enemyUX;
+            int enemySpawnY = enemyUY;
         }
 
         static void UpdatePlayer()
@@ -101,8 +113,10 @@ namespace TB.RPG_AGame
 
             while(Console.KeyAvailable) keyInfo = Console.ReadKey(true);
 
+            //delta values for player movement
             int dY = 0;
             int dX = 0;
+
             //
             if (keyInfo.Key == ConsoleKey.S) 
             { 
@@ -128,7 +142,6 @@ namespace TB.RPG_AGame
             playerY = playerY + dY;
 
             //range check
-
 
         }
 
@@ -163,7 +176,6 @@ namespace TB.RPG_AGame
             {
                 Console.WriteLine(row);
             }
-
         }
 
         static void ConvertMapData()
@@ -182,7 +194,6 @@ namespace TB.RPG_AGame
 
         static void PrintMap()
         {
-
             for (int y = 0; y < mapHeight; y++)
             {
                 for (int x = 0; x < mapWidth; x++)
@@ -200,10 +211,8 @@ namespace TB.RPG_AGame
 
         static void SetTileColour(Char tile)
         {
-            //
             switch (tile)
             {
-                #region Walkables
                 //Grass
                 case '░':
                     Console.ForegroundColor = ConsoleColor.DarkGreen;
@@ -232,9 +241,6 @@ namespace TB.RPG_AGame
                     Console.ForegroundColor = ConsoleColor.Black;
                     Console.BackgroundColor = ConsoleColor.DarkYellow;
                     break;
-                #endregion
-
-                #region Collisions
                 //Water
                 case '≈':
                     Console.ForegroundColor = ConsoleColor.Blue;
@@ -244,8 +250,7 @@ namespace TB.RPG_AGame
                     Console.ForegroundColor = ConsoleColor.DarkBlue;
                     Console.BackgroundColor = ConsoleColor.DarkBlue;
                     break;
-
-                //House Parts
+                //house
                 case '║':
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
                     Console.BackgroundColor = ConsoleColor.Black;
@@ -286,51 +291,27 @@ namespace TB.RPG_AGame
                     Console.ForegroundColor = ConsoleColor.DarkYellow;
                     Console.BackgroundColor = ConsoleColor.Black;
                     break;
-
                 //Trees
                 case 'Φ':
                     Console.ForegroundColor = ConsoleColor.Black;
                     Console.BackgroundColor = ConsoleColor.DarkGreen;
                     break;
-                #endregion
-
-                #region Unlockables
+                //doors
                 case '─':
                     Console.ForegroundColor = ConsoleColor.Yellow;
                     Console.BackgroundColor = ConsoleColor.DarkYellow;
+                    break;
+                case '#':
+                    Console.ForegroundColor = ConsoleColor.Black;
+                    Console.BackgroundColor = ConsoleColor.Black;
                     break;
                 //case '│':
                 //    Console.ForegroundColor = ConsoleColor.Yellow;
                 //    Console.BackgroundColor = ConsoleColor.DarkYellow;
                 //    break;
-                #endregion
-
-                #region Consumables
-                case '¢':
-                    Console.ForegroundColor = ConsoleColor.DarkYellow;
-                    break;
-                #endregion
-
-                //Player
-                case 'è':
-                    Console.ForegroundColor = ConsoleColor.DarkMagenta;
-                    Console.BackgroundColor = ConsoleColor.Black;
-                    break;
-
-                //Enemies 
-                case 'Ü':
-                    Console.ForegroundColor = ConsoleColor.DarkRed;
-                    Console.BackgroundColor = ConsoleColor.Black;
-                    break;
-                case 'Ö':
-                    Console.ForegroundColor = ConsoleColor.DarkRed;
-                    Console.BackgroundColor = ConsoleColor.Black;
-                    break;
-                //Indoor Floor
-                case '#':
-                    Console.ForegroundColor = ConsoleColor.Black;
-                    Console.BackgroundColor = ConsoleColor.Black;
-                    break;
+                //case '¢':
+                //    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                //    break;
             }
         }
     }
