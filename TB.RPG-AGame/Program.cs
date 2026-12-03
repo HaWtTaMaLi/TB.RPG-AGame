@@ -17,8 +17,9 @@ namespace TB.RPG_AGame
         static char enemyO = 'Ö';
         static char coin = '¢';
 
-        static int playerX = 4;
-        static int playerY = 8;
+        static int playerX = 4, playerY = 9;
+        static int enemyUX = 5, enemyUY = 22;
+        
 
         static void Main()
         {
@@ -32,9 +33,18 @@ namespace TB.RPG_AGame
             //Hide the blinking cursor
             Console.CursorVisible = false;
             
-            Console.WriteLine("Text Based RPG - A Game");
-            Console.WriteLine("");
+            Console.WriteLine("A Text Based RPG");
             Console.ReadKey();
+            Console.WriteLine("\nWelcome to a Game!");
+            Console.ReadKey();
+            Console.Clear();
+
+            Console.WriteLine("Maximize the Window!");
+            Console.WriteLine("");
+            Console.SetCursorPosition(0, 27);
+            Console.WriteLine("\nHit any key to continue...");
+            Console.ReadKey(true);
+            Console.Clear();
 
             //Game Setup
             ConvertMapData();
@@ -46,7 +56,7 @@ namespace TB.RPG_AGame
                 //draw
                 PrintMap();
                 PrintPlayer();
-                //DrawEnemies();
+                PrintEnemies();
 
                 //update
                 UpdatePlayer();
@@ -66,6 +76,17 @@ namespace TB.RPG_AGame
         {
             Console.SetCursorPosition(playerX, playerY);
             Console.Write(player);
+        }
+
+        static void PrintEnemies()
+        {
+
+            //Print Enemy U
+            Console.SetCursorPosition(enemyUX, enemyUY); // detection range 2 tiles
+            Console.Write(enemyU);
+            //Print Enemy O
+            //Console.SetCursorPosition(15, 15);
+            //Console.Write(enemyO);
         }
 
         static void UpdateMap()
