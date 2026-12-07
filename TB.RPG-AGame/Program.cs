@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Diagnostics;
 
 namespace TB.RPG_AGame
 {
@@ -21,10 +22,10 @@ namespace TB.RPG_AGame
         static int playerY = 9;
 
         //make enemies an array to have more then one?
-        static int enemyUX = 5;
-        static int enemyUY = 22;
+        static int enemyX = 5;
+        static int enemyY = 22;
+        static Random rand = new Random();
         static int enemyMoveDirection;
-        static int enemyXorYDirection;
 
         static void Main()
         {
@@ -77,9 +78,9 @@ namespace TB.RPG_AGame
                 //UpdateMap();
 
                 Console.SetCursorPosition(0, 33);
-                Console.WriteLine("Enemy X: " + enemyUX);
-                Console.WriteLine("Enemy Y: " + enemyUY);
-                Console.WriteLine("X or Y: " + enemyXorYDirection);
+                Console.WriteLine("Enemy X: " + enemyX);
+                Console.WriteLine("Enemy Y: " + enemyY);
+                //Console.WriteLine("X or Y: " + enemyXorY);
                 Console.WriteLine("Move Direction: " + enemyMoveDirection);
 
             }
@@ -101,7 +102,7 @@ namespace TB.RPG_AGame
 
         static void PrintEnemies()
         {
-            Console.SetCursorPosition(enemyUX, enemyUY);
+            Console.SetCursorPosition(enemyX, enemyY);
             Console.ForegroundColor = ConsoleColor.DarkRed;
             Console.BackgroundColor = ConsoleColor.Gray;
 
@@ -111,40 +112,37 @@ namespace TB.RPG_AGame
         static void UpdateEnemies()
         {
             //randomly choose if the enemy will move in the x or y direction
-            enemyXorYDirection = new Random().Next(1, 3);
+            //enemyXorY = new Random().Next(1, 3);
 
             //randomly choose if the enemy will move in the positive or negative direction
-            enemyMoveDirection = new Random().Next(1,3);
+            enemyMoveDirection = rand.Next(1,3);
 
             //delta values for enemy movement
             int dX = 0;
             int dY = 0;
 
-            //
-            if (enemyXorYDirection == 1 && enemyMoveDirection == 1) dX = -1;
-            if (enemyXorYDirection == 2 && enemyMoveDirection == 2) dX = +1;
-            if (enemyXorYDirection == 1 && enemyMoveDirection == 1) dY = -1;
-            if (enemyXorYDirection == 2 && enemyMoveDirection == 2) dY = +1;
+            //DX
+            if (enemyMoveDirection == 0) dX = -1;
+            if (enemyMoveDirection == 1) dX = +1;
+            //DY
+            if (enemyMoveDirection == 2) dY = -1;
+            if (enemyMoveDirection == 3) dY = +1;
             
             //
-            char nextTile = map[enemyUX + dX, enemyUY + dY];
+            char nextTile = map[enemyX + dX, enemyY + dY];
 
             //detect wall
             if (IsWall(nextTile)) return;
 
             //move enemy
-            if (enemyXorYDirection == 1) enemyUX = enemyUX + dX;
-            if(enemyXorYDirection == 2) enemyUY = enemyUY + dY;
-            dX = 0;
-            dY = 0;
-
-            //range check
+            enemyX = enemyX + dX;
+            enemyY = enemyY + dY;
 
             //debugging Delta values
-            Console.SetCursorPosition(35, 0);
-            Console.WriteLine("dX : " + dX);
-            Console.SetCursorPosition(35, 1);
-            Console.WriteLine("dY :" + dY);
+            //Console.SetCursorPosition(35, 0);
+            Debug.WriteLine("Enemy delta x,y : (" + dX +","+ dY+")");
+            //Console.SetCursorPosition(35, 1);
+            //Console.WriteLine("dY :" + dY);
             //it works but he runs away off the map and crashes the game LOL
         }
 
