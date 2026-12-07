@@ -67,21 +67,14 @@ namespace TB.RPG_AGame
             bool isGameRunning = true;
             while (isGameRunning)
             {
-                //draw
+                //Draw
                 PrintMap();
-                PrintPlayer();
                 PrintEnemies();
+                PrintPlayer();
 
-                //update
-                UpdatePlayer();
+                //Update
                 UpdateEnemies();
-                //UpdateMap();
-
-                Console.SetCursorPosition(0, 33);
-                Console.WriteLine("Enemy X: " + enemyX);
-                Console.WriteLine("Enemy Y: " + enemyY);
-                //Console.WriteLine("X or Y: " + enemyXorY);
-                Console.WriteLine("Move Direction: " + enemyMoveDirection);
+                UpdatePlayer();
 
             }
 
@@ -115,7 +108,7 @@ namespace TB.RPG_AGame
             //enemyXorY = new Random().Next(1, 3);
 
             //randomly choose if the enemy will move in the positive or negative direction
-            enemyMoveDirection = rand.Next(1,3);
+            enemyMoveDirection = rand.Next(0,4);
 
             //delta values for enemy movement
             int dX = 0;
@@ -138,12 +131,11 @@ namespace TB.RPG_AGame
             enemyX = enemyX + dX;
             enemyY = enemyY + dY;
 
-            //debugging Delta values
-            //Console.SetCursorPosition(35, 0);
-            Debug.WriteLine("Enemy delta x,y : (" + dX +","+ dY+")");
-            //Console.SetCursorPosition(35, 1);
-            //Console.WriteLine("dY :" + dY);
-            //it works but he runs away off the map and crashes the game LOL
+            //debugging Enemy values
+            Debug.WriteLine("\nEnemy Move Direction: " + enemyMoveDirection);
+            Debug.WriteLine("Enemy Delta X,Y : (" + dX +","+ dY+")");
+            Debug.WriteLine("Enemy Position X,Y: (" + enemyX + "," + enemyY+")");
+
         }
 
         static void UpdatePlayer()
@@ -163,10 +155,8 @@ namespace TB.RPG_AGame
             if (keyInfo.Key == ConsoleKey.A) dX = -1;
             if (keyInfo.Key == ConsoleKey.D) dX = +1;
 
-            //
-            char nextTile = map[playerX + dX, playerY + dY];
-
             //detect wall
+            char nextTile = map[playerX + dX, playerY + dY];
             if (IsWall(nextTile)) return;
 
             //move player
