@@ -104,9 +104,6 @@ namespace TB.RPG_AGame
 
         static void UpdateEnemies()
         {
-            //randomly choose if the enemy will move in the x or y direction
-            //enemyXorY = new Random().Next(1, 3);
-
             //randomly choose if the enemy will move in the positive or negative direction
             enemyMoveDirection = rand.Next(0,4);
 
@@ -120,12 +117,18 @@ namespace TB.RPG_AGame
             //DY
             if (enemyMoveDirection == 2) dY = -1;
             if (enemyMoveDirection == 3) dY = +1;
-            
-            //
-            char nextTile = map[enemyX + dX, enemyY + dY];
 
-            //detect wall
-            if (IsWall(nextTile)) return;
+            //detect player
+            if (IsPlayer(enemyX + dX, enemyY + dY))
+            {
+                //do damage to player
+                return;
+            }
+
+            ////detect wall
+            int nextTileX = enemyX + dX;
+            int nextTileY = enemyY + dY;
+            if (IsWall(nextTileX, nextTileY)) return;
 
             //move enemy
             enemyX = enemyX + dX;
@@ -135,7 +138,6 @@ namespace TB.RPG_AGame
             Debug.WriteLine("\nEnemy Move Direction: " + enemyMoveDirection);
             Debug.WriteLine("Enemy Delta X,Y : (" + dX +","+ dY+")");
             Debug.WriteLine("Enemy Position X,Y: (" + enemyX + "," + enemyY+")");
-
         }
 
         static void UpdatePlayer()
@@ -155,20 +157,49 @@ namespace TB.RPG_AGame
             if (keyInfo.Key == ConsoleKey.A) dX = -1;
             if (keyInfo.Key == ConsoleKey.D) dX = +1;
 
+            //detect enemy
+            if(IsEnemy(playerX + dX, playerY + dY))
+            {
+                //do damage to enemy
+                return;
+            }
+
             //detect wall
-            char nextTile = map[playerX + dX, playerY + dY];
-            if (IsWall(nextTile)) return;
+            int nextTileX = playerX + dX;
+            int nextTileY = playerY + dY;
+            if (IsWall(nextTileX, nextTileY)) return;
 
             //move player
             playerX = playerX + dX;
             playerY = playerY + dY;
 
-            //range check
-
+            //debugging Player values
+            String playerMoveDirection = keyInfo.KeyChar.ToString();
+            Debug.WriteLine("\nPlayer Move Direction: " + playerMoveDirection);
+            Debug.WriteLine("Player Delta X,Y : (" + dX + "," + dY + ")");
+            Debug.WriteLine("Player Position X,Y: (" + playerX + "," + playerY + ")");
         }
 
-        static bool IsWall(char tile)
+        static bool IsEnemy(int x, int y)
         {
+            //
+            if (x == enemyX && y == enemyY) return true;
+
+            return false;
+        }
+        static bool IsPlayer(int x, int y)
+        {
+            //
+            if(x == playerX && y == playerY) return true;
+
+            return false;
+        }
+
+        static bool IsWall(int x, int y)
+        {
+            //
+            char tile = map[x, y];
+
             if (tile == '≈') return true;
             if (tile == '~') return true;
 
