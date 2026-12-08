@@ -90,6 +90,7 @@ namespace TB.RPG_AGame
                 PrintPlayer();
 
                 //Update
+                UpdateHealth();
                 UpdateEnemies();
                 UpdatePlayer();
             }
@@ -102,13 +103,35 @@ namespace TB.RPG_AGame
 
         static void PrintHealth()
         {
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.BackgroundColor = ConsoleColor.Black;
+
             //player
-            Console.SetCursorPosition(32, 5);
-            Console.WriteLine("Player Health: " + playerCurrHealth);
+            Console.SetCursorPosition(35, 5);
+            Console.WriteLine("Player Health: ");
 
             //enemy
-            Console.SetCursorPosition(32, 19);
-            Console.WriteLine("Enemy Health: " + enemyCurrHealth);
+            Console.SetCursorPosition(35, 19);
+            Console.WriteLine("Enemy Health: ");
+
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.BackgroundColor = ConsoleColor.Black;
+        }
+
+        static void UpdateHealth()
+        {
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.BackgroundColor = ConsoleColor.Black;
+
+            //player
+            Console.SetCursorPosition(50, 5);
+            Console.Write(playerCurrHealth);
+            //enemy
+            Console.SetCursorPosition(49, 19);
+            Console.Write(enemyCurrHealth);
+
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.BackgroundColor = ConsoleColor.Black;
         }
 
         static void PrintCoins()
@@ -197,8 +220,7 @@ namespace TB.RPG_AGame
             if (IsEnemy(playerX + dX, playerY + dY))
             {
                 //do damage to enemy
-                int playersAttackDamage = 10;
-                DealDamage(playersAttackDamage);
+                DealDamage(10);
 
                 return;
             }
@@ -212,12 +234,23 @@ namespace TB.RPG_AGame
             playerX = playerX + dX;
             playerY = playerY + dY;
 
+            #region Debugging Player Values
             //debugging Player values
+
             playerMoveDirection = keyInfo.KeyChar.ToString();
+            
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.BackgroundColor = ConsoleColor.Black;
+            
             Console.SetCursorPosition(1, 29);
             Console.WriteLine("" + playerMoveDirection);
+
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.BackgroundColor = ConsoleColor.Black;
+
             Debug.WriteLine("\nPlayer Delta X,Y : (" + dX + "," + dY + ")");
             Debug.WriteLine("Player Position X,Y: (" + playerX + "," + playerY + ")");
+            #endregion
         }
 
         static void TakeDamage(int dmg)
@@ -228,7 +261,13 @@ namespace TB.RPG_AGame
         static void DealDamage(int dmg)
         {
             //
+            Debug.WriteLine("\nEnemy health - damage = ");
+            Debug.Write(enemyCurrHealth + " - " + dmg);
+
             enemyCurrHealth = enemyCurrHealth - dmg;
+
+            Debug.Write(" = " + enemyCurrHealth);
+
         }
 
         static bool IsEnemy(int x, int y)
