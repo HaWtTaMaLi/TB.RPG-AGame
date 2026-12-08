@@ -90,9 +90,10 @@ namespace TB.RPG_AGame
                 PrintPlayer();
 
                 //Update
-                UpdateHealth();
                 UpdateEnemies();
+                UpdateEnemyHealth();
                 UpdatePlayer();
+                UpdatePlayerHealth();
             }
 
             Console.WriteLine("\nGame Over!");
@@ -103,35 +104,76 @@ namespace TB.RPG_AGame
 
         static void PrintHealth()
         {
+            //Set the font colour and the background colour
             Console.ForegroundColor = ConsoleColor.DarkYellow;
             Console.BackgroundColor = ConsoleColor.Black;
 
-            //player
+            //Player Health
             Console.SetCursorPosition(35, 5);
             Console.WriteLine("Player Health: ");
+            Console.SetCursorPosition(50, 5);
+            Console.WriteLine(playerCurrHealth);
 
-            //enemy
+            //Enemy Health
             Console.SetCursorPosition(35, 19);
             Console.WriteLine("Enemy Health: ");
+            Console.SetCursorPosition(50, 19);
+            Console.WriteLine(enemyCurrHealth);
 
+            //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
             Console.BackgroundColor = ConsoleColor.Black;
         }
 
-        static void UpdateHealth()
+        static void UpdatePlayerHealth()
         {
+            //Set the font colour and the background colour
             Console.ForegroundColor = ConsoleColor.DarkYellow;
             Console.BackgroundColor = ConsoleColor.Black;
 
-            //player
+            //reset the player health
+            Console.SetCursorPosition(50, 5);
+            Console.Write("   ");
+
+            //update player health
             Console.SetCursorPosition(50, 5);
             Console.Write(playerCurrHealth);
-            //enemy
-            Console.SetCursorPosition(49, 19);
-            Console.Write(enemyCurrHealth);
 
+            //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
             Console.BackgroundColor = ConsoleColor.Black;
+        }
+
+        static void UpdateEnemyHealth()
+        {
+            //Set the font colour and the background colour
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.BackgroundColor = ConsoleColor.Black;
+
+            //reset the enemy health
+            Console.SetCursorPosition(50, 19);
+            Console.Write("   ");
+
+            //update enemy health
+            Console.SetCursorPosition(50, 19);
+            Console.WriteLine(enemyCurrHealth);
+
+            //set the values back to defaults
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.BackgroundColor = ConsoleColor.Black;
+        }
+
+        static void DealDamage(int dmg)
+        {
+            //Debug
+            Debug.WriteLine("\nEnemy health - damage = ");
+            Debug.Write(enemyCurrHealth + " - " + dmg);
+
+            //enemy health - damage 
+            enemyCurrHealth -= dmg;
+
+            //Debug
+            Debug.WriteLine(" = " + enemyCurrHealth);
         }
 
         static void PrintCoins()
@@ -193,10 +235,12 @@ namespace TB.RPG_AGame
             enemyX = enemyX + dX;
             enemyY = enemyY + dY;
 
+            #region Debugging Enemy Values
             //debugging Enemy values
             Debug.WriteLine("\nEnemy Move Direction: " + enemyMoveDirection);
             Debug.WriteLine("Enemy Delta X,Y : (" + dX +","+ dY+")");
             Debug.WriteLine("Enemy Position X,Y: (" + enemyX + "," + enemyY+")");
+            #endregion
         }
 
         static void UpdatePlayer()
@@ -257,17 +301,6 @@ namespace TB.RPG_AGame
         {
             //
             playerCurrHealth = playerCurrHealth - dmg;
-        }
-        static void DealDamage(int dmg)
-        {
-            //
-            Debug.WriteLine("\nEnemy health - damage = ");
-            Debug.Write(enemyCurrHealth + " - " + dmg);
-
-            enemyCurrHealth = enemyCurrHealth - dmg;
-
-            Debug.Write(" = " + enemyCurrHealth);
-
         }
 
         static bool IsEnemy(int x, int y)
