@@ -36,6 +36,7 @@ namespace TB.RPG_AGame
 
         static ConsoleKeyInfo keyInfo;
         static String playerMoveDirection;
+        static bool isGameRunning;
 
         static void Main()
         {
@@ -78,8 +79,7 @@ namespace TB.RPG_AGame
             Console.Clear();
 
             //game loop
-            bool isGameRunning = true;
-
+            isGameRunning = true;
             while (isGameRunning)
             {
                 //Draw
@@ -90,12 +90,13 @@ namespace TB.RPG_AGame
                 PrintPlayer();
 
                 //Update
-                UpdateEnemies();
                 UpdateEnemyHealth();
-                UpdatePlayer();
+                UpdateEnemies();
                 UpdatePlayerHealth();
+                UpdatePlayer();
             }
 
+            Console.Clear();
             Console.WriteLine("\nGame Over!");
             Console.WriteLine();
             Console.WriteLine("Press any key to exit...");
@@ -142,6 +143,14 @@ namespace TB.RPG_AGame
             //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
             Console.BackgroundColor = ConsoleColor.Black;
+
+            ///////////////////////////////////////////
+            
+            if (playerCurrHealth <= 0)
+            {
+                playerCurrHealth = 0;
+                isGameRunning = false;
+            }
         }
 
         static void UpdateEnemyHealth()
@@ -161,19 +170,13 @@ namespace TB.RPG_AGame
             //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
             Console.BackgroundColor = ConsoleColor.Black;
-        }
 
-        static void DealDamage(int dmg)
-        {
-            //Debug
-            Debug.WriteLine("\nEnemy health - damage = ");
-            Debug.Write(enemyCurrHealth + " - " + dmg);
-
-            //enemy health - damage 
-            enemyCurrHealth -= dmg;
-
-            //Debug
-            Debug.WriteLine(" = " + enemyCurrHealth);
+            ////////////////////////////////////////////
+            
+            if (enemyCurrHealth <= 0)
+            {
+                enemyCurrHealth = 0;
+            }
         }
 
         static void PrintCoins()
@@ -196,51 +199,68 @@ namespace TB.RPG_AGame
 
         static void PrintEnemies()
         {
-            Console.SetCursorPosition(enemyX, enemyY);
-            Console.ForegroundColor = ConsoleColor.DarkRed;
-            Console.BackgroundColor = ConsoleColor.Gray;
+            if (enemyCurrHealth > 0)
+            {
+                Console.SetCursorPosition(enemyX, enemyY);
+                Console.ForegroundColor = ConsoleColor.DarkRed;
+                Console.BackgroundColor = ConsoleColor.Gray;
 
-            Console.Write(enemyU);
+                Console.Write(enemyU);
+            }
+            else
+            {
+                Console.SetCursorPosition(enemyX, enemyY);
+                Console.ForegroundColor = ConsoleColor.Black;
+                Console.BackgroundColor = ConsoleColor.Gray;
+
+                Console.Write(enemyU);
+            }
         }
 
         static void UpdateEnemies()
         {
-            //randomly choose if the enemy will move in the positive or negative direction
-            enemyMoveDirection = rand.Next(0,4);
-
-            //delta values for enemy movement
-            int dX = 0;
-            int dY = 0;
-
-            //DX
-            if (enemyMoveDirection == 0) dX = -1;
-            if (enemyMoveDirection == 1) dX = +1;
-            //DY
-            if (enemyMoveDirection == 2) dY = -1;
-            if (enemyMoveDirection == 3) dY = +1;
-
-            //detect player
-            if (IsPlayer(enemyX + dX, enemyY + dY))
+            //if the enemy is alive
+            if (enemyCurrHealth > 0)
             {
-                //do damage to player
-                return;
+                //randomly choose if the enemy will move in the positive or negative direction
+                enemyMoveDirection = rand.Next(0, 4);
+
+                //delta values for enemy movement
+                int dX = 0;
+                int dY = 0;
+
+                //DX
+                if (enemyMoveDirection == 0) dX = -1;
+                if (enemyMoveDirection == 1) dX = +1;
+                //DY
+                if (enemyMoveDirection == 2) dY = -1;
+                if (enemyMoveDirection == 3) dY = +1;
+
+                //detect player
+                if (IsPlayer(enemyX + dX, enemyY + dY))
+                {
+                    //do damage to player
+                    TakeDamage(10);
+
+                    return;
+                }
+
+                ////detect wall
+                int nextTileX = enemyX + dX;
+                int nextTileY = enemyY + dY;
+                if (IsWall(nextTileX, nextTileY)) return;
+
+                //move enemy
+                enemyX = enemyX + dX;
+                enemyY = enemyY + dY;
+            
+                #region Debugging Enemy Values
+                //debugging Enemy values
+                Debug.WriteLine("\nEnemy Move Direction: " + enemyMoveDirection);
+                Debug.WriteLine("Enemy Delta X,Y : (" + dX +","+ dY+")");
+                Debug.WriteLine("Enemy Position X,Y: (" + enemyX + "," + enemyY+")");
+                #endregion
             }
-
-            ////detect wall
-            int nextTileX = enemyX + dX;
-            int nextTileY = enemyY + dY;
-            if (IsWall(nextTileX, nextTileY)) return;
-
-            //move enemy
-            enemyX = enemyX + dX;
-            enemyY = enemyY + dY;
-
-            #region Debugging Enemy Values
-            //debugging Enemy values
-            Debug.WriteLine("\nEnemy Move Direction: " + enemyMoveDirection);
-            Debug.WriteLine("Enemy Delta X,Y : (" + dX +","+ dY+")");
-            Debug.WriteLine("Enemy Position X,Y: (" + enemyX + "," + enemyY+")");
-            #endregion
         }
 
         static void UpdatePlayer()
@@ -256,17 +276,21 @@ namespace TB.RPG_AGame
 
             //
             if (keyInfo.Key == ConsoleKey.S) dY = +1; 
-            if (keyInfo.Key == ConsoleKey.W) dY = -1; 
+            if (keyInfo.Key == ConsoleKey.W) dY = -1;
             if (keyInfo.Key == ConsoleKey.A) dX = -1;
             if (keyInfo.Key == ConsoleKey.D) dX = +1;
 
-            //detect enemy
-            if (IsEnemy(playerX + dX, playerY + dY))
+            //if the enemy is alive
+            if (enemyCurrHealth > 0)
             {
-                //do damage to enemy
-                DealDamage(10);
+                //detect enemy
+                if (IsEnemy(playerX + dX, playerY + dY))
+                {
+                    //do damage to enemy
+                    DealDamage(10);
 
-                return;
+                    return;
+                }
             }
 
             //detect wall
@@ -300,7 +324,20 @@ namespace TB.RPG_AGame
         static void TakeDamage(int dmg)
         {
             //
-            playerCurrHealth = playerCurrHealth - dmg;
+            playerCurrHealth -= dmg;
+        }
+
+        static void DealDamage(int dmg)
+        {
+            //Debug
+            Debug.WriteLine("\nEnemy health - damage = ");
+            Debug.Write(enemyCurrHealth + " - " + dmg);
+
+            //enemy health - damage 
+            enemyCurrHealth -= dmg;
+
+            //Debug
+            Debug.WriteLine(" = " + enemyCurrHealth);
         }
 
         static bool IsEnemy(int x, int y)
