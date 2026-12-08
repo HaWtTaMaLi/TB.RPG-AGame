@@ -39,6 +39,7 @@ namespace TB.RPG_AGame
         static ConsoleKeyInfo keyInfo;
         static String playerMoveDirection;
         static bool isGameRunning;
+        static bool isCollected;
 
         static void Main()
         {
@@ -63,6 +64,7 @@ namespace TB.RPG_AGame
             enemyCurrHealth = enemyMaxHealth;
             playerMoney = 0;
             coinValue = 5;
+            isCollected = false;
 
             //Start the game
             Console.WriteLine("A Text Based RPG");
@@ -88,7 +90,6 @@ namespace TB.RPG_AGame
             {
                 //Draw
                 PrintMap();
-                PrintCoins();
                 PrintHealth();
                 PrintEnemies();
                 PrintPlayer();
@@ -97,6 +98,8 @@ namespace TB.RPG_AGame
                 UpdateEnemyHealth();
                 UpdateEnemies();
                 UpdatePlayerHealth();
+                //
+                PrintCoins();
                 UpdatePlayer();
             }
 
@@ -143,7 +146,7 @@ namespace TB.RPG_AGame
             //update player health
             Console.SetCursorPosition(50, 5);
             Console.Write(playerCurrHealth);
-            Console.SetCursorPosition(50, 6);
+            Console.SetCursorPosition(35, 6);
             Console.WriteLine("Gold: " + playerMoney);
 
 
@@ -193,16 +196,26 @@ namespace TB.RPG_AGame
 
         static void PrintCoins()
         {
-            if (enemyCurrHealth == 0)
+            if (enemyCurrHealth == 0 && isCollected == false)
             {
                 coinY = enemyY;
                 coinX = enemyX;
+
+                isCollected = false;
 
                 Console.SetCursorPosition(coinX, coinY);
                 Console.ForegroundColor = ConsoleColor.DarkYellow;
                 Console.BackgroundColor = ConsoleColor.Black;
 
                 Console.Write(coin);
+            }
+
+            if (isCollected)
+            {
+                coinX = 0;
+                coinY = 0;
+
+                Console.SetCursorPosition(coinX, coinY);
             }
         }
 
@@ -311,10 +324,11 @@ namespace TB.RPG_AGame
                 }
             }
 
-            if (IsCoin(playerX, playerY))
+            if (IsCoin(playerX + dX, playerY + dY))
             {
                 //add money
-
+                AddMoney();
+                isCollected = true;
                 return;
             }
 
