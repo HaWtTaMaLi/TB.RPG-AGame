@@ -31,8 +31,10 @@ namespace TB.RPG_AGame
         static int enemyCurrHealth;
         static int enemyMaxHealth = 100;
 
-        static int coinX = 10;
-        static int coinY = 10;
+        static int coinX;
+        static int coinY;
+        static int coinValue;
+        static int playerMoney;
 
         static ConsoleKeyInfo keyInfo;
         static String playerMoveDirection;
@@ -59,6 +61,8 @@ namespace TB.RPG_AGame
             //Initialize
             playerCurrHealth = playerMaxHealth;
             enemyCurrHealth = enemyMaxHealth;
+            playerMoney = 0;
+            coinValue = 5;
 
             //Start the game
             Console.WriteLine("A Text Based RPG");
@@ -139,6 +143,9 @@ namespace TB.RPG_AGame
             //update player health
             Console.SetCursorPosition(50, 5);
             Console.Write(playerCurrHealth);
+            Console.SetCursorPosition(50, 6);
+            Console.WriteLine("Gold: " + playerMoney);
+
 
             //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
@@ -179,13 +186,24 @@ namespace TB.RPG_AGame
             }
         }
 
+        static void UpdateCoin()
+        {
+
+        }
+
         static void PrintCoins()
         {
-            Console.SetCursorPosition(coinX, coinY);
-            Console.ForegroundColor = ConsoleColor.DarkYellow;
-            Console.BackgroundColor = ConsoleColor.Black;
+            if (enemyCurrHealth == 0)
+            {
+                coinY = enemyY;
+                coinX = enemyX;
 
-            Console.Write(coin);
+                Console.SetCursorPosition(coinX, coinY);
+                Console.ForegroundColor = ConsoleColor.DarkYellow;
+                Console.BackgroundColor = ConsoleColor.Black;
+
+                Console.Write(coin);
+            }
         }
 
         static void PrintPlayer()
@@ -293,6 +311,13 @@ namespace TB.RPG_AGame
                 }
             }
 
+            if (IsCoin(playerX, playerY))
+            {
+                //add money
+
+                return;
+            }
+
             //detect wall
             int nextTileX = playerX + dX;
             int nextTileY = playerY + dY;
@@ -321,6 +346,11 @@ namespace TB.RPG_AGame
             #endregion
         }
 
+        static void AddMoney()
+        {
+            playerMoney += coinValue;
+        }
+
         static void TakeDamage(int dmg)
         {
             //
@@ -344,6 +374,13 @@ namespace TB.RPG_AGame
         {
             //
             if (x == enemyX && y == enemyY) return true;
+
+            return false;
+        }
+        static bool IsCoin(int x, int y)
+        {
+            //
+            if (x == coinX && y == coinY) return true;
 
             return false;
         }
