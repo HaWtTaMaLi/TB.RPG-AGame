@@ -15,17 +15,27 @@ namespace TB.RPG_AGame
         //
         static char player = 'è';
         static char enemyU = 'Ü';
-        //static char enemyO = 'Ö';
-        //static char coin = '¢';
+        static char coin = '¢';
 
         static int playerX = 4;
         static int playerY = 9;
+        static int playerCurrHealth;
+        static int playerMaxHealth = 100;
+
 
         //make enemies an array to have more then one?
         static int enemyX = 5;
         static int enemyY = 22;
         static Random rand = new Random();
         static int enemyMoveDirection;
+        static int enemyCurrHealth;
+        static int enemyMaxHealth = 100;
+
+        static int coinX = 10;
+        static int coinY = 10;
+
+        static ConsoleKeyInfo keyInfo;
+        static String playerMoveDirection;
 
         static void Main()
         {
@@ -44,7 +54,11 @@ namespace TB.RPG_AGame
             
             //Game Setup
             ConvertMapData();
-            
+
+            //Initialize
+            playerCurrHealth = playerMaxHealth;
+            enemyCurrHealth = enemyMaxHealth;
+
             //Start the game
             Console.WriteLine("A Text Based RPG");
             Console.ReadKey();
@@ -65,23 +79,45 @@ namespace TB.RPG_AGame
 
             //game loop
             bool isGameRunning = true;
+
             while (isGameRunning)
             {
                 //Draw
                 PrintMap();
+                PrintCoins();
+                PrintHealth();
                 PrintEnemies();
                 PrintPlayer();
 
                 //Update
                 UpdateEnemies();
                 UpdatePlayer();
-
             }
 
             Console.WriteLine("\nGame Over!");
             Console.WriteLine();
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey(true);
+        }
+
+        static void PrintHealth()
+        {
+            //player
+            Console.SetCursorPosition(32, 5);
+            Console.WriteLine("Player Health: " + playerCurrHealth);
+
+            //enemy
+            Console.SetCursorPosition(32, 19);
+            Console.WriteLine("Enemy Health: " + enemyCurrHealth);
+        }
+
+        static void PrintCoins()
+        {
+            Console.SetCursorPosition(coinX, coinY);
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.BackgroundColor = ConsoleColor.Black;
+
+            Console.Write(coin);
         }
 
         static void PrintPlayer()
@@ -158,9 +194,12 @@ namespace TB.RPG_AGame
             if (keyInfo.Key == ConsoleKey.D) dX = +1;
 
             //detect enemy
-            if(IsEnemy(playerX + dX, playerY + dY))
+            if (IsEnemy(playerX + dX, playerY + dY))
             {
                 //do damage to enemy
+                int playersAttackDamage = 10;
+                DealDamage(playersAttackDamage);
+
                 return;
             }
 
@@ -174,10 +213,22 @@ namespace TB.RPG_AGame
             playerY = playerY + dY;
 
             //debugging Player values
-            String playerMoveDirection = keyInfo.KeyChar.ToString();
-            Debug.WriteLine("\nPlayer Move Direction: " + playerMoveDirection);
-            Debug.WriteLine("Player Delta X,Y : (" + dX + "," + dY + ")");
+            playerMoveDirection = keyInfo.KeyChar.ToString();
+            Console.SetCursorPosition(1, 29);
+            Console.WriteLine("" + playerMoveDirection);
+            Debug.WriteLine("\nPlayer Delta X,Y : (" + dX + "," + dY + ")");
             Debug.WriteLine("Player Position X,Y: (" + playerX + "," + playerY + ")");
+        }
+
+        static void TakeDamage(int dmg)
+        {
+            //
+            playerCurrHealth = playerCurrHealth - dmg;
+        }
+        static void DealDamage(int dmg)
+        {
+            //
+            enemyCurrHealth = enemyCurrHealth - dmg;
         }
 
         static bool IsEnemy(int x, int y)
