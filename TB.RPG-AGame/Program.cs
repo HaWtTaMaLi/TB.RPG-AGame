@@ -89,18 +89,18 @@ namespace TB.RPG_AGame
             while (isGameRunning)
             {
                 //Draw
-                PrintMap();
-                PrintHealth();
-                PrintEnemies();
-                PrintPlayer();
+                DrawMap();
+                UpdateHUD();
+                DrawEnemies();
+                DrawPlayer();
 
                 //Update
-                UpdateEnemyHealth();
                 UpdateEnemies();
-                UpdatePlayerHealth();
-                //
-                PrintCoins();
+                UpdateCoins();
                 UpdatePlayer();
+                //UI Updates
+                UpdateEnemyHealth();
+                UpdatePlayerHealth();
             }
 
             Console.Clear();
@@ -109,8 +109,56 @@ namespace TB.RPG_AGame
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey(true);
         }
+        //bools
+        static bool IsEnemy(int x, int y)
+        {
+            //
+            if (x == enemyX && y == enemyY) return true;
 
-        static void PrintHealth()
+            return false;
+        }
+        static bool IsCoin(int x, int y)
+        {
+            //
+            if (x == coinX && y == coinY) return true;
+
+            return false;
+        }
+        static bool IsPlayer(int x, int y)
+        {
+            //
+            if(x == playerX && y == playerY) return true;
+
+            return false;
+        }
+        static bool IsWall(int x, int y)
+        {
+            //
+            char tile = map[x, y];
+
+            if (tile == '≈') return true;
+            if (tile == '~') return true;
+
+            if (tile == '║') return true;
+            if (tile == '═') return true;
+            if (tile == '╝') return true;
+            if (tile == '╗') return true;
+            if (tile == '╚') return true;
+            if (tile == '╔') return true;
+            if (tile == '╨') return true;
+            if (tile == '╥') return true;
+            if (tile == '╡') return true;
+            if (tile == '╞') return true;
+
+            if (tile == 'Φ') return true;
+            if (tile == '─') return true;
+            if (tile == '#') return true;
+
+            return false;
+        }
+
+        //Draw
+        static void UpdateHUD()
         {
             //Set the font colour and the background colour
             Console.ForegroundColor = ConsoleColor.DarkYellow;
@@ -121,7 +169,11 @@ namespace TB.RPG_AGame
             Console.WriteLine("Player Health: ");
             Console.SetCursorPosition(50, 5);
             Console.WriteLine(playerCurrHealth);
-
+            //Coins in bag
+            Console.SetCursorPosition(35, 6);
+            Console.WriteLine("Gold: ");
+            Console.SetCursorPosition(41, 6);
+            Console.WriteLine(playerMoney);
             //Enemy Health
             Console.SetCursorPosition(35, 19);
             Console.WriteLine("Enemy Health: ");
@@ -133,6 +185,38 @@ namespace TB.RPG_AGame
             Console.BackgroundColor = ConsoleColor.Black;
         }
 
+        static void DrawPlayer()
+        {
+            Console.SetCursorPosition(playerX, playerY);
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.BackgroundColor = ConsoleColor.White;
+
+            Console.Write(player);
+        }
+
+        static void DrawEnemies()
+        {
+            //if the enemys health is greater then 0
+            if (enemyCurrHealth > 0)
+            {
+                Console.SetCursorPosition(enemyX, enemyY);
+                Console.ForegroundColor = ConsoleColor.DarkRed;
+                Console.BackgroundColor = ConsoleColor.Gray;
+
+                Console.Write(enemyU);
+            }
+            else
+            {
+                //the enemy is dead
+                Console.SetCursorPosition(enemyX, enemyY);
+                Console.ForegroundColor = ConsoleColor.Black;
+                Console.BackgroundColor = ConsoleColor.Gray;
+
+                Console.Write(enemyU);
+            }
+        }
+        
+        //Updates
         static void UpdatePlayerHealth()
         {
             //Set the font colour and the background colour
@@ -146,9 +230,6 @@ namespace TB.RPG_AGame
             //update player health
             Console.SetCursorPosition(50, 5);
             Console.Write(playerCurrHealth);
-            Console.SetCursorPosition(35, 6);
-            Console.WriteLine("Gold: " + playerMoney);
-
 
             //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
@@ -189,20 +270,16 @@ namespace TB.RPG_AGame
             }
         }
 
-        static void UpdateCoin()
+        static void UpdateCoins()
         {
-
-        }
-
-        static void PrintCoins()
-        {
+            //if the enemy is dead and the coin hanst been collected
             if (enemyCurrHealth == 0 && isCollected == false)
             {
+                //set the coin position to the enemy position
                 coinY = enemyY;
                 coinX = enemyX;
 
-                isCollected = false;
-
+                //print the coin
                 Console.SetCursorPosition(coinX, coinY);
                 Console.ForegroundColor = ConsoleColor.DarkYellow;
                 Console.BackgroundColor = ConsoleColor.Black;
@@ -210,41 +287,17 @@ namespace TB.RPG_AGame
                 Console.Write(coin);
             }
 
+            //if the coin has been collected
             if (isCollected)
             {
+                //reset the coin position
                 coinX = 0;
                 coinY = 0;
 
-                Console.SetCursorPosition(coinX, coinY);
-            }
-        }
-
-        static void PrintPlayer()
-        {
-            Console.SetCursorPosition(playerX, playerY);
-            Console.ForegroundColor = ConsoleColor.Magenta;
-            Console.BackgroundColor = ConsoleColor.White;
-
-            Console.Write(player);
-        }
-
-        static void PrintEnemies()
-        {
-            if (enemyCurrHealth > 0)
-            {
-                Console.SetCursorPosition(enemyX, enemyY);
-                Console.ForegroundColor = ConsoleColor.DarkRed;
-                Console.BackgroundColor = ConsoleColor.Gray;
-
-                Console.Write(enemyU);
-            }
-            else
-            {
-                Console.SetCursorPosition(enemyX, enemyY);
-                Console.ForegroundColor = ConsoleColor.Black;
-                Console.BackgroundColor = ConsoleColor.Gray;
-
-                Console.Write(enemyU);
+                //maybe add a respawn timer
+                RespawnEnemy();
+                //reset the collected status
+                isCollected = false;
             }
         }
 
@@ -271,7 +324,7 @@ namespace TB.RPG_AGame
                 if (IsPlayer(enemyX + dX, enemyY + dY))
                 {
                     //do damage to player
-                    TakeDamage(10);
+                    PlayerTakesDamage(10);
 
                     return;
                 }
@@ -318,17 +371,21 @@ namespace TB.RPG_AGame
                 if (IsEnemy(playerX + dX, playerY + dY))
                 {
                     //do damage to enemy
-                    DealDamage(10);
+                    DealDamageToEnemy(10);
 
                     return;
                 }
             }
+            //else we walk over the enemy corpse
 
+            //detect coin
             if (IsCoin(playerX + dX, playerY + dY))
             {
                 //add money
                 AddMoney();
+                //set the coin to collected
                 isCollected = true;
+
                 return;
             }
 
@@ -359,19 +416,15 @@ namespace TB.RPG_AGame
             Debug.WriteLine("Player Position X,Y: (" + playerX + "," + playerY + ")");
             #endregion
         }
-
-        static void AddMoney()
-        {
-            playerMoney += coinValue;
-        }
-
-        static void TakeDamage(int dmg)
+        
+        //
+        static void PlayerTakesDamage(int dmg)
         {
             //
             playerCurrHealth -= dmg;
         }
 
-        static void DealDamage(int dmg)
+        static void DealDamageToEnemy(int dmg)
         {
             //Debug
             Debug.WriteLine("\nEnemy health - damage = ");
@@ -384,55 +437,22 @@ namespace TB.RPG_AGame
             Debug.WriteLine(" = " + enemyCurrHealth);
         }
 
-        static bool IsEnemy(int x, int y)
+        static void RespawnEnemy()
         {
-            //
-            if (x == enemyX && y == enemyY) return true;
+            //ill fix this later with current positions and spawn positions
+            enemyX = 5;
+            enemyY = 22;
 
-            return false;
-        }
-        static bool IsCoin(int x, int y)
-        {
-            //
-            if (x == coinX && y == coinY) return true;
-
-            return false;
-        }
-        static bool IsPlayer(int x, int y)
-        {
-            //
-            if(x == playerX && y == playerY) return true;
-
-            return false;
+            enemyCurrHealth = enemyMaxHealth;
         }
 
-        static bool IsWall(int x, int y)
+        static void AddMoney()
         {
-            //
-            char tile = map[x, y];
-
-            if (tile == '≈') return true;
-            if (tile == '~') return true;
-
-            if (tile == '║') return true;
-            if (tile == '═') return true;
-            if (tile == '╝') return true;
-            if (tile == '╗') return true;
-            if (tile == '╚') return true;
-            if (tile == '╔') return true;
-            if (tile == '╨') return true;
-            if (tile == '╥') return true;
-            if (tile == '╡') return true;
-            if (tile == '╞') return true;
-
-            if (tile == 'Φ') return true;
-            if (tile == '─') return true;
-            if (tile == '#') return true;
-
-            return false;
+            playerMoney += coinValue;
         }
 
-        static void PrintRawMap()
+        //Map
+        static void DrawRawMap()
         {
             Console.WriteLine("\n Display Raw Map Data");
             Console.WriteLine("");
@@ -456,7 +476,7 @@ namespace TB.RPG_AGame
             }
         }
 
-        static void PrintMap()
+        static void DrawMap()
         {
             for (int y = 0; y < mapHeight; y++)
             {
