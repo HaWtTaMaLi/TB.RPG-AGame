@@ -90,13 +90,15 @@ namespace TB.RPG_AGame
             {
                 //Draw
                 DrawMap();
-                UpdateHUD();
+                DrawHUD();
                 DrawEnemies();
                 DrawPlayer();
 
                 //Update
+                UpdatePlayerCoins();
+                UpdateEnemySpawnTimer();
+                //
                 UpdateEnemies();
-                UpdateCoins();
                 UpdatePlayer();
                 //UI Updates
                 UpdateEnemyHealth();
@@ -158,8 +160,10 @@ namespace TB.RPG_AGame
         }
 
         //Draw
-        static void UpdateHUD()
+        static void DrawHUD()
         {
+            //does not update numbers!
+
             //Set the font colour and the background colour
             Console.ForegroundColor = ConsoleColor.DarkYellow;
             Console.BackgroundColor = ConsoleColor.Black;
@@ -167,18 +171,28 @@ namespace TB.RPG_AGame
             //Player Health
             Console.SetCursorPosition(35, 5);
             Console.WriteLine("Player Health: ");
-            Console.SetCursorPosition(50, 5);
-            Console.WriteLine(playerCurrHealth);
-            //Coins in bag
+
+            //Player Gold
             Console.SetCursorPosition(35, 6);
             Console.WriteLine("Gold: ");
-            Console.SetCursorPosition(41, 6);
-            Console.WriteLine(playerMoney);
+
             //Enemy Health
             Console.SetCursorPosition(35, 19);
             Console.WriteLine("Enemy Health: ");
-            Console.SetCursorPosition(50, 19);
-            Console.WriteLine(enemyCurrHealth);
+
+            //Set Key Viewer
+            Console.SetCursorPosition(2, 29);
+            Console.WriteLine("" + playerMoveDirection);
+            Console.SetCursorPosition(1, 30);
+            Console.WriteLine("Key");
+
+            Console.SetCursorPosition(10, 29);
+            Console.WriteLine("Press W A S D to move");
+
+            Console.SetCursorPosition(10, 33);
+            Console.WriteLine("is coin collected?");
+            Console.SetCursorPosition(15, 34);
+            Console.WriteLine(isCollected);
 
             //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
@@ -227,7 +241,7 @@ namespace TB.RPG_AGame
             Console.SetCursorPosition(50, 5);
             Console.Write("   ");
 
-            //update player health
+            //update player health numbers
             Console.SetCursorPosition(50, 5);
             Console.Write(playerCurrHealth);
 
@@ -237,9 +251,12 @@ namespace TB.RPG_AGame
 
             ///////////////////////////////////////////
             
+            //if the player is dead
             if (playerCurrHealth <= 0)
             {
+                //cap the health
                 playerCurrHealth = 0;
+                //exit to game over
                 isGameRunning = false;
             }
         }
@@ -254,7 +271,7 @@ namespace TB.RPG_AGame
             Console.SetCursorPosition(50, 19);
             Console.Write("   ");
 
-            //update enemy health
+            //update enemy health numbers
             Console.SetCursorPosition(50, 19);
             Console.WriteLine(enemyCurrHealth);
 
@@ -264,27 +281,49 @@ namespace TB.RPG_AGame
 
             ////////////////////////////////////////////
             
+            //if the enemy is dead
             if (enemyCurrHealth <= 0)
             {
+                //cap the health
                 enemyCurrHealth = 0;
             }
         }
 
-        static void UpdateCoins()
+        static void UpdatePlayerCoins()
         {
-            //if the enemy is dead and the coin hanst been collected
+            //Set the font colour and the background colour
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.BackgroundColor = ConsoleColor.Black;
+
+            //reset the enemy health
+            Console.SetCursorPosition(41, 6);
+            Console.Write("             ");
+
+            //update enemy health numbers
+            Console.SetCursorPosition(41, 6);
+            Console.WriteLine(playerMoney);
+
+            //set the values back to defaults
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.BackgroundColor = ConsoleColor.Black;
+
+            ////////////////////////////////////////////
+            
+            //if the enemy is dead and the coin has not been collected
             if (enemyCurrHealth == 0 && isCollected == false)
             {
                 //set the coin position to the enemy position
                 coinY = enemyY;
                 coinX = enemyX;
 
-                //print the coin
+                //draw the coin
                 Console.SetCursorPosition(coinX, coinY);
                 Console.ForegroundColor = ConsoleColor.DarkYellow;
                 Console.BackgroundColor = ConsoleColor.Black;
 
                 Console.Write(coin);
+
+                isCollected = false;
             }
 
             //if the coin has been collected
@@ -293,10 +332,17 @@ namespace TB.RPG_AGame
                 //reset the coin position
                 coinX = 0;
                 coinY = 0;
+            }
+        }
 
-                //maybe add a respawn timer
+        static void UpdateEnemySpawnTimer()
+        {
+            if (isCollected)
+            {
+                //count of some kind
+                
+                //end of count
                 RespawnEnemy();
-                //reset the collected status
                 isCollected = false;
             }
         }
@@ -338,13 +384,13 @@ namespace TB.RPG_AGame
                 enemyX = enemyX + dX;
                 enemyY = enemyY + dY;
             
-                #region Debugging Enemy Values
+
                 //debugging Enemy values
                 Debug.WriteLine("\nEnemy Move Direction: " + enemyMoveDirection);
                 Debug.WriteLine("Enemy Delta X,Y : (" + dX +","+ dY+")");
                 Debug.WriteLine("Enemy Position X,Y: (" + enemyX + "," + enemyY+")");
-                #endregion
             }
+            //if not alive do nothing
         }
 
         static void UpdatePlayer()
@@ -353,6 +399,8 @@ namespace TB.RPG_AGame
             ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
             while(Console.KeyAvailable) keyInfo = Console.ReadKey(true);
+
+            playerMoveDirection = keyInfo.KeyChar.ToString();
 
             //delta values for player movement
             int dY = 0;
@@ -373,6 +421,7 @@ namespace TB.RPG_AGame
                     //do damage to enemy
                     DealDamageToEnemy(10);
 
+                    //cant walk on enemy    
                     return;
                 }
             }
@@ -383,9 +432,8 @@ namespace TB.RPG_AGame
             {
                 //add money
                 AddMoney();
-                //set the coin to collected
-                isCollected = true;
 
+                //cant walk on coin
                 return;
             }
 
@@ -398,23 +446,9 @@ namespace TB.RPG_AGame
             playerX = playerX + dX;
             playerY = playerY + dY;
 
-            #region Debugging Player Values
-            //debugging Player values
-
-            playerMoveDirection = keyInfo.KeyChar.ToString();
-            
-            Console.ForegroundColor = ConsoleColor.DarkYellow;
-            Console.BackgroundColor = ConsoleColor.Black;
-            
-            Console.SetCursorPosition(1, 29);
-            Console.WriteLine("" + playerMoveDirection);
-
-            Console.ForegroundColor = ConsoleColor.Gray;
-            Console.BackgroundColor = ConsoleColor.Black;
-
+           //debugging Player values
             Debug.WriteLine("\nPlayer Delta X,Y : (" + dX + "," + dY + ")");
             Debug.WriteLine("Player Position X,Y: (" + playerX + "," + playerY + ")");
-            #endregion
         }
         
         //
@@ -426,14 +460,14 @@ namespace TB.RPG_AGame
 
         static void DealDamageToEnemy(int dmg)
         {
-            //Debug
+            //Debug before
             Debug.WriteLine("\nEnemy health - damage = ");
             Debug.Write(enemyCurrHealth + " - " + dmg);
 
             //enemy health - damage 
             enemyCurrHealth -= dmg;
 
-            //Debug
+            //Debug after
             Debug.WriteLine(" = " + enemyCurrHealth);
         }
 
@@ -448,6 +482,9 @@ namespace TB.RPG_AGame
 
         static void AddMoney()
         {
+            //set the coin to collected
+            isCollected = true;
+
             playerMoney += coinValue;
         }
 
@@ -589,13 +626,6 @@ namespace TB.RPG_AGame
                     Console.ForegroundColor = ConsoleColor.Black;
                     Console.BackgroundColor = ConsoleColor.Black;
                     break;
-                //case '│':
-                //    Console.ForegroundColor = ConsoleColor.Yellow;
-                //    Console.BackgroundColor = ConsoleColor.DarkYellow;
-                //    break;
-                //case '¢':
-                //    Console.ForegroundColor = ConsoleColor.DarkYellow;
-                //    break;
             }
         }
     }
