@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Diagnostics;
+using System.Threading;
 
 namespace TB.RPG_AGame
 {
@@ -21,7 +22,7 @@ namespace TB.RPG_AGame
         static int playerY = 9;
         static int playerCurrHealth;
         static int playerMaxHealth = 100;
-
+        static int playerKillCount;
 
         //make enemies an array to have more then one?
         static int enemyX = 5;
@@ -40,6 +41,8 @@ namespace TB.RPG_AGame
         static String playerMoveDirection;
         static bool isGameRunning;
         static bool isCollected;
+
+        static int enemyRespawnTimer;
 
         static void Main()
         {
@@ -65,6 +68,8 @@ namespace TB.RPG_AGame
             playerMoney = 0;
             coinValue = 5;
             isCollected = false;
+            enemyRespawnTimer = 0;
+            playerKillCount = 0;
 
             //Start the game
             Console.WriteLine("A Text Based RPG");
@@ -107,7 +112,8 @@ namespace TB.RPG_AGame
 
             Console.Clear();
             Console.WriteLine("\nGame Over!");
-            Console.WriteLine();
+            Console.WriteLine("\nKills: " + playerKillCount+ " | Gold: " + playerMoney);
+            Console.WriteLine("");
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey(true);
         }
@@ -173,8 +179,14 @@ namespace TB.RPG_AGame
             Console.WriteLine("Player Health: ");
 
             //Player Gold
-            Console.SetCursorPosition(35, 6);
+            Console.SetCursorPosition(35, 7);
             Console.WriteLine("Gold: ");
+
+            //Player kill coint
+            Console.SetCursorPosition(35, 6);
+            Console.WriteLine("Kills:");
+            Console.SetCursorPosition(42, 6);
+            Console.WriteLine(playerKillCount);
 
             //Enemy Health
             Console.SetCursorPosition(35, 19);
@@ -188,11 +200,6 @@ namespace TB.RPG_AGame
 
             Console.SetCursorPosition(10, 29);
             Console.WriteLine("Press W A S D to move");
-
-            Console.SetCursorPosition(10, 33);
-            Console.WriteLine("is coin collected?");
-            Console.SetCursorPosition(15, 34);
-            Console.WriteLine(isCollected);
 
             //set the values back to defaults
             Console.ForegroundColor = ConsoleColor.Gray;
@@ -259,6 +266,11 @@ namespace TB.RPG_AGame
                 //exit to game over
                 isGameRunning = false;
             }
+
+            if (playerCurrHealth > playerMaxHealth)
+            {
+                playerCurrHealth = playerMaxHealth;
+            }
         }
 
         static void UpdateEnemyHealth()
@@ -296,11 +308,11 @@ namespace TB.RPG_AGame
             Console.BackgroundColor = ConsoleColor.Black;
 
             //reset the enemy health
-            Console.SetCursorPosition(41, 6);
+            Console.SetCursorPosition(41, 7);
             Console.Write("             ");
 
             //update enemy health numbers
-            Console.SetCursorPosition(41, 6);
+            Console.SetCursorPosition(41, 7);
             Console.WriteLine(playerMoney);
 
             //set the values back to defaults
@@ -337,13 +349,25 @@ namespace TB.RPG_AGame
 
         static void UpdateEnemySpawnTimer()
         {
+            //how many turns? till respawn
+            int timerCount = 15;
+
             if (isCollected)
             {
-                //count of some kind
-                
-                //end of count
-                RespawnEnemy();
-                isCollected = false;
+                //count to 15
+                enemyRespawnTimer++;
+
+                //if its collected and the timer equals 15
+                if (isCollected && enemyRespawnTimer == timerCount)
+                {
+                    RespawnEnemy();
+
+                    //reset timer
+                    enemyRespawnTimer = 0;
+                    
+                    //reset collected status
+                    isCollected = false;
+                }
             }
         }
 
@@ -383,7 +407,6 @@ namespace TB.RPG_AGame
                 //move enemy
                 enemyX = enemyX + dX;
                 enemyY = enemyY + dY;
-            
 
                 //debugging Enemy values
                 Debug.WriteLine("\nEnemy Move Direction: " + enemyMoveDirection);
@@ -432,6 +455,9 @@ namespace TB.RPG_AGame
             {
                 //add money
                 AddMoney();
+                AddKill();
+
+                IncreaseHealth(50);
 
                 //cant walk on coin
                 return;
@@ -471,6 +497,11 @@ namespace TB.RPG_AGame
             Debug.WriteLine(" = " + enemyCurrHealth);
         }
 
+        static void IncreaseHealth(int hp)
+        {
+            playerCurrHealth += hp;
+        }
+
         static void RespawnEnemy()
         {
             //ill fix this later with current positions and spawn positions
@@ -486,6 +517,12 @@ namespace TB.RPG_AGame
             isCollected = true;
 
             playerMoney += coinValue;
+        }
+
+        static void AddKill()
+        {
+            //
+            playerKillCount++;
         }
 
         //Map
